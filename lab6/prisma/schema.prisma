@@ -1,0 +1,103 @@
+generator client {
+provider = "prisma-client-js"
+}
+
+datasource db {
+provider = "postgresql"
+url      = env("DATABASE_URL")
+}
+
+model User {
+user_id Int     @id @default(autoincrement())
+name    String
+email   String  @unique
+password String
+phone   String?
+
+orders  Order[]
+}
+
+model Category {
+category_id Int     @id @default(autoincrement())
+name        String
+
+products    Product[]
+}
+
+model Product {
+product_id Int     @id @default(autoincrement())
+name       String
+price      Float
+stock      Int
+isAvailable Boolean @default(true)
+
+category   Category @relation(fields: [category_id], references: [category_id])
+category_id Int
+
+order_items OrderItem[]
+reviews     Review[]
+}
+
+model Order {
+order_id Int @id @default(autoincrement())
+
+user     User @relation(fields: [user_id], references: [user_id])
+user_id  Int
+
+status   OrderStatus @relation(fields: [status_id], references: [status_id])
+status_id Int
+
+order_date DateTime @default(now())
+
+items    OrderItem[]
+payment  Payment?
+}
+
+model OrderItem {
+order_item_id Int @id @default(autoincrement())
+
+order   Order @relation(fields: [order_id], references: [order_id])
+order_id Int
+
+product Product @relation(fields: [product_id], references: [product_id])
+product_id Int
+
+quantity Int
+}
+
+model Payment {
+payment_id Int @id @default(autoincrement())
+
+order   Order @relation(fields: [order_id], references: [order_id])
+order_id Int @unique
+
+amount Float
+payment_date DateTime @default(now())
+
+method PaymentMethod @relation(fields: [method_id], references: [method_id])
+method_id Int
+}
+
+model OrderStatus {
+status_id Int @id @default(autoincrement())
+status_name String
+
+orders Order[]
+}
+
+model PaymentMethod {
+method_id Int @id @default(autoincrement())
+method_name String
+
+payments Payment[]
+}
+
+-- 🔹 НОВА ТАБЛИЦЯ (міграція)
+model Review {
+id        Int     @id @default(autoincrement())
+rating    Int
+comment   String?
+
+product   Product @relation(fields: [product_id], references: [product_id])
+product_id Int
+}
